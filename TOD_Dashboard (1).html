@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>طـود – لوحة التحكم</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#040d14;--bg2:#071018;--bg3:#0a1620;
+  --card:#0d1b26;--card2:#112030;--card3:#152538;
+  --p:#00b4d8;--p2:#0096c7;--p3:#48cae4;--pl:#90e0ef;--pglow:rgba(0,180,216,.4);
+  --accent:#0077b6;--accent2:#023e8a;
+  --t:#e0f4ff;--t2:#7ab8d4;--t3:#3a6070;
+  --green:#10b981;--yellow:#f59e0b;--red:#ef4444;--blue:#3b82f6;--orange:#f97316;
+  --border:rgba(0,180,216,.22);--border2:rgba(0,180,216,.09);
+  --r:14px;--shadow:0 8px 40px rgba(0,180,216,.18);
+  --sidebar:265px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--t);overflow-x:hidden;direction:rtl}
+
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--p);border-radius:3px}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes glow{0%,100%{box-shadow:0 0 16px var(--pglow)}50%{box-shadow:0 0 50px rgba(0,180,216,.7)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes modalIn{from{opacity:0;transform:scale(.87) translateY(16px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:translateX(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes notifIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes countUp{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+@keyframes borderAnim{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes shimmerMove{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes particleFloat{0%{transform:translateY(0) translateX(0) scale(1);opacity:.7}50%{transform:translateY(-20px) translateX(10px) scale(1.2);opacity:.4}100%{transform:translateY(0) translateX(0) scale(1);opacity:.7}}
+
+/* ── BG PARTICLES ── */
+.bg-particles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bg-particles span{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--p);animation:particleFloat 6s infinite;opacity:.3}
+.bg-particles span:nth-child(1){top:10%;left:15%;animation-delay:0s;animation-duration:7s}
+.bg-particles span:nth-child(2){top:30%;left:80%;animation-delay:1s;animation-duration:5s;width:2px;height:2px}
+.bg-particles span:nth-child(3){top:60%;left:25%;animation-delay:2s;animation-duration:8s;width:4px;height:4px;opacity:.2}
+.bg-particles span:nth-child(4){top:80%;left:70%;animation-delay:.5s;animation-duration:6s}
+.bg-particles span:nth-child(5){top:45%;left:55%;animation-delay:3s;animation-duration:9s;width:2px;height:2px}
+.bg-glow{position:fixed;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(0,180,216,.06) 0%,transparent 70%);top:-100px;right:-100px;pointer-events:none;z-index:0}
+.bg-glow2{position:fixed;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(0,119,182,.05) 0%,transparent 70%);bottom:-50px;left:200px;pointer-events:none;z-index:0}
+
+/* ── LAYOUT ── */
+.layout{display:flex;height:100vh;overflow:hidden;position:relative;z-index:1}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:var(--sidebar);flex-shrink:0;
+  background:linear-gradient(180deg,var(--bg2) 0%,var(--bg3) 100%);
+  border-left:1px solid var(--border2);
+  display:flex;flex-direction:column;
+  overflow-y:auto;
+  position:relative;
+  box-shadow:4px 0 30px rgba(0,0,0,.4);
+}
+.sidebar::after{content:'';position:absolute;top:0;right:0;bottom:0;width:1px;background:linear-gradient(180deg,transparent,var(--p),var(--p2),transparent);opacity:.5}
+
+/* TOD LOGO IN SIDEBAR */
+.sb-brand{padding:20px 18px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border2)}
+.sb-logo-wrap{flex-shrink:0}
+.tod-logo-svg{width:42px;height:42px;filter:drop-shadow(0 0 10px rgba(0,180,216,.5))}
+.sb-brand-text .sb-brand-name{font-size:1.35rem;font-weight:900;background:linear-gradient(135deg,var(--pl),var(--p));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:1px}
+.sb-brand-text .sb-brand-sub{font-size:.65rem;color:var(--t3);margin-top:1px;letter-spacing:.5px}
+
+/* USER PROFILE IN SIDEBAR */
+.sb-profile{
+  margin:12px;border-radius:14px;
+  background:linear-gradient(135deg,rgba(0,180,216,.14),rgba(0,150,199,.06));
+  border:1px solid var(--border);
+  padding:13px;display:flex;align-items:center;gap:11px;
+  position:relative;overflow:hidden;
+}
+.sb-profile::before{content:'';position:absolute;inset:-1px;border-radius:15px;background:linear-gradient(90deg,var(--p),var(--p2),var(--p));background-size:200%;animation:borderAnim 4s linear infinite;z-index:-1;opacity:.35}
+.sb-avatar{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--p),var(--accent));display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;overflow:hidden;border:2px solid var(--p)}
+.sb-avatar img{width:100%;height:100%;object-fit:cover}
+.sb-username{font-size:.87rem;font-weight:800;margin-bottom:2px}
+.sb-tag{font-size:.72rem;color:var(--t3);display:flex;align-items:center;gap:4px}
+.online-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+
+/* STORE NAME BADGE */
+.sb-store-badge{margin:0 12px 8px;padding:8px 12px;background:rgba(0,180,216,.1);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;gap:9px;font-size:.78rem;color:var(--pl);font-weight:700}
+.sb-store-ico{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,var(--p),var(--accent));display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:900;flex-shrink:0;overflow:hidden}
+.sb-store-ico img{width:100%;height:100%;object-fit:cover}
+
+.sb-section{padding:6px 12px 2px;font-size:.62rem;font-weight:900;color:var(--t3);text-transform:uppercase;letter-spacing:1.5px;margin-top:6px}
+.sb-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 14px;border-radius:11px;margin:2px 8px;
+  color:var(--t2);font-size:.84rem;font-weight:600;
+  cursor:pointer;transition:all .2s;position:relative;
+}
+.sb-item:hover{background:rgba(0,180,216,.08);color:var(--t)}
+.sb-item.active{
+  background:linear-gradient(135deg,rgba(0,180,216,.18),rgba(0,150,199,.08));
+  color:var(--pl);
+  border-right:3px solid var(--p);
+  box-shadow:inset 0 0 20px rgba(0,180,216,.05);
+}
+.sb-item .ico{font-size:1rem;width:20px;text-align:center;flex-shrink:0}
+.sb-badge{margin-right:auto;background:var(--p);color:#fff;font-size:.62rem;font-weight:800;padding:2px 7px;border-radius:50px}
+.sb-badge.yellow{background:var(--yellow)}
+.sb-badge.red{background:var(--red)}
+.sb-footer{margin-top:auto;padding:12px;border-top:1px solid var(--border2)}
+.sb-logout{display:flex;align-items:center;gap:9px;padding:9px 14px;border-radius:11px;color:var(--red);font-size:.84rem;font-weight:600;cursor:pointer;transition:all .2s}
+.sb-logout:hover{background:rgba(239,68,68,.08)}
+
+/* ── MAIN ── */
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.main-header{
+  position:sticky;top:0;z-index:50;
+  padding:0 32px;height:62px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(4,13,20,.94);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border2);
+}
+.main-header-title{font-size:1rem;font-weight:800;color:var(--t2)}
+.header-actions{display:flex;align-items:center;gap:12px}
+.notif-bell{width:36px;height:36px;border-radius:10px;background:var(--card);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.92rem;transition:all .2s;position:relative}
+.notif-bell:hover{background:var(--card2);border-color:var(--border)}
+.notif-bell .dot{position:absolute;top:6px;left:6px;width:8px;height:8px;border-radius:50%;background:var(--red);border:2px solid var(--bg);animation:pulse 1.5s infinite}
+.mini-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--accent));display:flex;align-items:center;justify-content:center;font-size:.9rem;overflow:hidden;cursor:pointer;border:1.5px solid var(--border)}
+.mini-avatar img{width:100%;height:100%;object-fit:cover}
+
+/* TOD HEADER LOGO */
+.header-tod-logo{display:flex;align-items:center;gap:8px}
+.header-tod-logo svg{width:28px;height:28px;filter:drop-shadow(0 0 8px rgba(0,180,216,.5))}
+.header-tod-name{font-size:.9rem;font-weight:900;background:linear-gradient(135deg,var(--pl),var(--p));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+.content{padding:28px 32px;flex:1}
+
+/* ── DASH PAGES ── */
+.dash-page{display:none;animation:fadeUp .4s ease both}
+.dash-page.active{display:block}
+
+/* PAGE HEADER */
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.page-title{font-size:1.35rem;font-weight:900}
+.page-sub{color:var(--t3);font-size:.8rem;margin-top:2px}
+
+/* BUTTONS */
+.btn{padding:9px 18px;border-radius:11px;font-family:inherit;font-size:.84rem;font-weight:700;cursor:pointer;transition:all .2s;border:none;display:inline-flex;align-items:center;gap:7px}
+.btn-primary{background:linear-gradient(135deg,var(--p),var(--accent));color:#fff;box-shadow:0 4px 16px rgba(0,180,216,.3)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,180,216,.5)}
+.btn-outline{background:transparent;color:var(--t);border:1.5px solid rgba(255,255,255,.13)}
+.btn-outline:hover{border-color:var(--p);color:var(--pl)}
+.btn-success{background:linear-gradient(135deg,#059669,var(--green));color:#fff}
+.btn-success:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(16,185,129,.4)}
+.btn-danger{background:rgba(239,68,68,.15);color:var(--red);border:1.5px solid rgba(239,68,68,.28)}
+.btn-danger:hover{background:rgba(239,68,68,.25)}
+.btn-sm{padding:6px 13px;font-size:.76rem}
+.btn-xs{padding:4px 10px;font-size:.7rem}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.stat-card{
+  background:var(--card);border:1px solid var(--border2);
+  border-radius:var(--r);padding:18px;
+  transition:all .3s;position:relative;overflow:hidden;
+  animation:countUp .5s ease both;
+}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--clr,var(--p)),transparent);opacity:.6}
+.stat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--clr,var(--p)),transparent);opacity:.4}
+.stat-card:hover{border-color:var(--border);transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.stat-ico{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;margin-bottom:12px}
+.stat-lbl{font-size:.72rem;color:var(--t3);margin-bottom:3px;font-weight:600}
+.stat-val{font-size:1.75rem;font-weight:900;margin-bottom:3px}
+.stat-change{font-size:.72rem;color:var(--green)}
+
+/* ANALYTICS ROW */
+.analytics-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px}
+.analytics-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--r);padding:18px}
+.analytics-title{font-size:.85rem;font-weight:800;color:var(--t2);margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.mini-chart{height:60px;display:flex;align-items:flex-end;gap:4px}
+.mini-bar{flex:1;background:var(--p);border-radius:4px 4px 0 0;opacity:.7;transition:opacity .2s;min-height:4px}
+.mini-bar:hover{opacity:1}
+.activity-list{display:flex;flex-direction:column;gap:8px}
+.activity-item{display:flex;align-items:center;gap:10px;padding:8px;border-radius:9px;background:var(--bg2);border:1px solid var(--border2);font-size:.8rem}
+.activity-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* TABLE */
+.table-wrap{background:var(--card);border:1px solid var(--border2);border-radius:var(--r);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th{padding:11px 14px;text-align:right;font-size:.71rem;color:var(--t3);font-weight:800;background:var(--bg2);border-bottom:1px solid var(--border2);letter-spacing:.5px}
+td{padding:11px 14px;font-size:.83rem;border-bottom:1px solid var(--border2);vertical-align:middle}
+tr:last-child td{border:none}
+tr:hover td{background:rgba(0,180,216,.03)}
+.td-actions{display:flex;gap:6px;align-items:center}
+
+/* STATUS PILLS */
+.pill{padding:3px 10px;border-radius:6px;font-size:.72rem;font-weight:800;display:inline-block;white-space:nowrap}
+.pill-pending{background:rgba(245,158,11,.15);color:var(--yellow);border:1px solid rgba(245,158,11,.25)}
+.pill-paid{background:rgba(16,185,129,.12);color:var(--green);border:1px solid rgba(16,185,129,.2)}
+.pill-rejected{background:rgba(239,68,68,.12);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+.pill-active{background:rgba(16,185,129,.12);color:var(--green);border:1px solid rgba(16,185,129,.2)}
+
+/* FORM */
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:.8rem;font-weight:700;color:var(--t2);margin-bottom:7px;text-align:right}
+.form-input,.form-select,.form-textarea{width:100%;padding:10px 14px;background:var(--bg2);border:1.5px solid var(--border2);border-radius:11px;color:var(--t);font-family:inherit;font-size:.86rem;direction:rtl;text-align:right;transition:border-color .2s;resize:none}
+.form-input:focus,.form-select:focus,.form-textarea:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 3px rgba(0,180,216,.12)}
+.form-select option{background:var(--bg2)}
+.form-textarea{height:90px}
+.form-row{display:grid;gap:14px}
+.form-row.cols2{grid-template-columns:1fr 1fr}
+
+/* UPLOAD */
+.img-upload{border:2px dashed var(--border2);border-radius:12px;padding:20px;text-align:center;cursor:pointer;transition:all .2s;min-height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.img-upload:hover{border-color:var(--p);background:rgba(0,180,216,.05)}
+.img-upload img{max-height:120px;border-radius:8px;object-fit:contain}
+
+/* SETTINGS */
+.settings-section{background:var(--card);border:1px solid var(--border2);border-radius:var(--r);padding:22px;margin-bottom:18px}
+.settings-section-title{font-size:.95rem;font-weight:800;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border2)}
+.setting-row:last-child{border:none;padding-bottom:0}
+.setting-lbl{font-size:.86rem;font-weight:600}
+.setting-desc{font-size:.75rem;color:var(--t3);margin-top:2px}
+.toggle{width:42px;height:22px;border-radius:11px;background:var(--bg3);border:1.5px solid var(--border2);position:relative;cursor:pointer;transition:all .25s;flex-shrink:0}
+.toggle.on{background:var(--p);border-color:var(--p)}
+.toggle::after{content:'';position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;top:2px;right:2px;transition:all .25s}
+.toggle.on::after{right:calc(100% - 16px)}
+
+/* LINK BOX */
+.link-box{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:10px 14px;font-family:monospace;font-size:.83rem;color:var(--p3);display:flex;align-items:center;justify-content:space-between;gap:10px;word-break:break-all}
+
+/* MODALS */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(14px);z-index:400;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:30px;width:100%;max-width:420px;position:relative;animation:modalIn .4s cubic-bezier(.34,1.56,.64,1) both}
+.modal.wide{max-width:540px}
+.modal.full{max-width:680px}
+.modal-close{position:absolute;top:13px;left:13px;width:28px;height:28px;border-radius:7px;background:var(--bg2);border:1px solid var(--border2);color:var(--t2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.85rem;transition:all .2s}
+.modal-close:hover{background:var(--card2);color:var(--t)}
+.modal-title{font-size:1.25rem;font-weight:900;margin-bottom:5px;text-align:center}
+.modal-sub{font-size:.8rem;color:var(--t2);text-align:center;margin-bottom:20px}
+
+/* ORDER DETAIL */
+.od-section{background:var(--bg2);border-radius:12px;padding:14px;margin-bottom:12px}
+.od-title{font-size:.75rem;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px}
+.od-row{display:flex;justify-content:space-between;align-items:center;font-size:.84rem;padding:6px 0;border-bottom:1px solid var(--border2)}
+.od-row:last-child{border:none}
+.od-lbl{color:var(--t2);font-weight:600}
+.od-val{font-weight:800}
+.receipt-viewer{width:100%;border-radius:10px;border:1px solid var(--border2);max-height:220px;object-fit:contain;margin-top:4px;cursor:zoom-in}
+.od-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+
+/* DISCORD BOT CARD */
+.bot-card{background:linear-gradient(135deg,rgba(88,101,242,.15),rgba(0,180,216,.1));border:1px solid rgba(88,101,242,.3);border-radius:14px;padding:18px;display:flex;align-items:center;gap:14px;margin-top:12px}
+.bot-ico{width:50px;height:50px;border-radius:13px;background:linear-gradient(135deg,#5865F2,#7289da);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+
+/* LOADER */
+.loader{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+
+/* NOTIFICATION */
+.notif{position:fixed;bottom:22px;right:22px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:13px 18px;font-size:.84rem;font-weight:600;box-shadow:var(--shadow);z-index:600;animation:notifIn .3s ease;display:flex;align-items:center;gap:9px;max-width:300px}
+
+/* SEARCH */
+.search-bar{position:relative}
+.search-bar input{padding:9px 14px 9px 36px;background:var(--card);border:1px solid var(--border2);border-radius:11px;color:var(--t);font-family:inherit;font-size:.82rem;width:220px;direction:rtl;text-align:right}
+.search-bar input:focus{outline:none;border-color:var(--p)}
+.search-bar::before{content:'🔍';position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:.8rem;pointer-events:none}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:48px 0;color:var(--t3)}
+.empty-state .ico{font-size:3rem;margin-bottom:12px}
+.empty-state p{font-size:.88rem}
+
+/* VERIFY */
+.verify-banner{border-radius:14px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;gap:14px;font-size:.88rem;font-weight:700}
+.verify-banner-pending{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);color:var(--yellow)}
+.verify-banner-approved{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.25);color:var(--green)}
+.verify-banner-rejected{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);color:var(--red)}
+.verify-step{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border2);font-size:.84rem;font-weight:600;color:var(--t2)}
+.verify-step:last-child{border:none}
+.verify-step.done{color:var(--green)}
+.verify-step-done{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border2);font-size:.84rem;font-weight:600;color:var(--green)}
+.vst-num{width:24px;height:24px;border-radius:50%;background:rgba(0,180,216,.2);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:900;flex-shrink:0;color:var(--p3)}
+.vst-num.vst-done{background:rgba(16,185,129,.2);border-color:var(--green);color:var(--green)}
+.vst-num.vst-pending{background:var(--bg3);border-color:var(--border2);color:var(--t3)}
+.vst-num.vst-active{background:rgba(245,158,11,.2);border-color:var(--yellow);color:var(--yellow)}
+.verify-doc-preview{width:100%;border-radius:10px;border:1px solid var(--border2);max-height:180px;object-fit:contain;margin-top:8px}
+
+/* WELCOME BANNER */
+.welcome-banner{
+  background:linear-gradient(135deg,rgba(0,180,216,.12),rgba(0,119,182,.06));
+  border:1px solid var(--border);border-radius:18px;
+  padding:22px 24px;margin-bottom:22px;
+  display:flex;align-items:center;gap:18px;
+  position:relative;overflow:hidden;
+}
+.welcome-banner::before{content:'';position:absolute;top:-40px;left:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(0,180,216,.12),transparent);pointer-events:none}
+.welcome-ico{font-size:2.2rem;animation:float 3s ease-in-out infinite;flex-shrink:0}
+.welcome-title{font-size:1.1rem;font-weight:900;margin-bottom:4px}
+.welcome-sub{font-size:.82rem;color:var(--t2)}
+
+/* QUICK ACTIONS */
+.quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px}
+.quick-btn{background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:14px;text-align:center;cursor:pointer;transition:all .2s;font-size:.78rem;font-weight:700;color:var(--t2)}
+.quick-btn:hover{border-color:var(--p);color:var(--pl);background:rgba(0,180,216,.06);transform:translateY(-2px)}
+.quick-btn .q-ico{font-size:1.4rem;margin-bottom:6px}
+
+/* PRODUCT CARD GRID */
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:14px}
+.product-card{background:var(--card);border:1px solid var(--border2);border-radius:14px;overflow:hidden;transition:all .3s;position:relative}
+.product-card:hover{border-color:var(--border);transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.product-card-img{height:120px;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:2.5rem;position:relative}
+.product-card-img img{width:100%;height:100%;object-fit:cover}
+.product-card-badge{position:absolute;top:8px;right:8px;padding:2px 8px;border-radius:6px;font-size:.65rem;font-weight:800}
+.product-card-body{padding:12px}
+.product-card-name{font-size:.88rem;font-weight:800;margin-bottom:4px}
+.product-card-price{font-size:1.1rem;font-weight:900;color:var(--p3);margin-bottom:8px}
+.product-card-actions{display:flex;gap:6px}
+
+/* COUPON CARDS */
+.coupons-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:14px}
+.coupon-card{background:var(--card);border:1px solid var(--border2);border-radius:14px;padding:16px;position:relative;overflow:hidden}
+.coupon-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--p),var(--accent))}
+.coupon-code{font-family:monospace;font-size:1.2rem;font-weight:900;color:var(--pl);letter-spacing:2px;margin-bottom:6px}
+.coupon-meta{font-size:.75rem;color:var(--t3);margin-bottom:10px}
+.coupon-bar{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;margin-bottom:8px}
+.coupon-bar-fill{height:100%;background:linear-gradient(90deg,var(--p),var(--accent));border-radius:2px;transition:width .5s}
+
+/* TOD WATERMARK */
+.tod-watermark{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;font-size:.7rem;color:var(--t3);pointer-events:none;z-index:0;opacity:.4}
+
+@media(max-width:800px){
+  .sidebar{width:62px}
+  .sb-brand-text,.sb-profile .sb-username,.sb-profile .sb-tag,.sb-store-badge span,.sb-item span:not(.ico),.sb-section,.sb-badge,.sb-footer .text{display:none}
+  .stats-grid,.quick-actions{grid-template-columns:1fr 1fr}
+  .analytics-row{grid-template-columns:1fr}
+  .content{padding:16px}
+}
+</style>
+</head>
+<body>
+
+<!-- Background decorations -->
+<div class="bg-particles">
+  <span></span><span></span><span></span><span></span><span></span>
+</div>
+<div class="bg-glow"></div>
+<div class="bg-glow2"></div>
+
+<div class="layout">
+  <!-- ═══ SIDEBAR ═══ -->
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-logo-wrap">
+        <!-- TOD SVG Logo -->
+        <svg class="tod-logo-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="todGrad1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#00b4d8"/>
+              <stop offset="100%" stop-color="#0077b6"/>
+            </linearGradient>
+            <linearGradient id="todGrad2" x1="1" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#023e8a" stop-opacity="0.8"/>
+              <stop offset="100%" stop-color="#0077b6" stop-opacity="0.4"/>
+            </linearGradient>
+            <filter id="todGlow">
+              <feGaussianBlur stdDeviation="2" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <!-- T shape top bar -->
+          <polygon points="10,10 110,10 110,35 70,35 70,15 50,15 50,35 10,35" fill="url(#todGrad1)" filter="url(#todGlow)"/>
+          <!-- T shape stem -->
+          <polygon points="50,35 70,35 70,95 65,105 60,110 55,105 50,95" fill="url(#todGrad1)"/>
+          <!-- Shadow fold -->
+          <polygon points="70,35 110,35 80,65 70,65" fill="url(#todGrad2)"/>
+          <polygon points="50,95 70,95 65,105 55,105" fill="url(#todGrad2)"/>
+        </svg>
+      </div>
+      <div class="sb-brand-text">
+        <div class="sb-brand-name">طـود</div>
+        <div class="sb-brand-sub">لوحة التحكم</div>
+      </div>
+    </div>
+
+    <!-- Discord Profile -->
+    <div class="sb-profile" id="sbProfile">
+      <div class="sb-avatar" id="sbAvatarEl">
+        <span id="sbAvatarFallback">👤</span>
+        <img id="sbAvatarImg" src="" style="display:none;width:100%;height:100%;object-fit:cover">
+      </div>
+      <div>
+        <div class="sb-username" id="sbUsername">المستخدم</div>
+        <div class="sb-tag"><div class="online-dot"></div><span id="sbDiscordTag">متصل</span></div>
+      </div>
+    </div>
+
+    <!-- Store Badge -->
+    <div class="sb-store-badge">
+      <div class="sb-store-ico" id="sbStoreIcoEl">
+        <span id="sbStoreIcoFallback">ط</span>
+        <img id="sbStoreIcoImg" src="" style="display:none;width:100%;height:100%;object-fit:cover">
+      </div>
+      <span id="sbStoreName">اسم متجرك</span>
+    </div>
+
+    <div class="sb-section">القائمة الرئيسية</div>
+    <div class="sb-item active" onclick="showPage('overview',this)"><span class="ico">📊</span><span>نظرة عامة</span></div>
+    <div class="sb-item" onclick="showPage('orders',this)" id="sbOrders"><span class="ico">📦</span><span>الطلبات</span><span class="sb-badge red" id="pendingBadge">0</span></div>
+    <div class="sb-item" onclick="showPage('products',this)"><span class="ico">🛍️</span><span>المنتجات</span></div>
+    <div class="sb-item" onclick="showPage('coupons',this)"><span class="ico">🎫</span><span>الكوبونات</span></div>
+
+    <div class="sb-section">الإعدادات</div>
+    <div class="sb-item" onclick="showPage('verify',this)" id="sbVerifyItem"><span class="ico">🪪</span><span>التوثيق</span><span class="sb-badge yellow" id="verifyStatusBadge">غير موثّق</span></div>
+    <div class="sb-item" onclick="showPage('settings',this)"><span class="ico">⚙️</span><span>إعدادات المتجر</span></div>
+    <div class="sb-item" onclick="showPage('payments',this)"><span class="ico">🏦</span><span>بيانات التحويل</span></div>
+    <div class="sb-item" onclick="showPage('discord',this)"><span class="ico">🤖</span><span>ربط ديسكورد</span></div>
+
+    <div class="sb-footer">
+      <div class="sb-logout" onclick="goHome()">
+        <span class="ico">🚪</span><span class="text">العودة للرئيسية</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═══ MAIN ═══ -->
+  <div class="main">
+    <header class="main-header">
+      <div style="display:flex;align-items:center;gap:14px">
+        <div class="header-tod-logo">
+          <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="hGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#00b4d8"/>
+                <stop offset="100%" stop-color="#0077b6"/>
+              </linearGradient>
+            </defs>
+            <polygon points="10,10 110,10 110,35 70,35 70,15 50,15 50,35 10,35" fill="url(#hGrad)"/>
+            <polygon points="50,35 70,35 70,95 65,105 60,110 55,105 50,95" fill="url(#hGrad)"/>
+            <polygon points="70,35 110,35 80,65 70,65" fill="rgba(2,62,138,0.7)"/>
+          </svg>
+          <span class="header-tod-name">طـود</span>
+        </div>
+        <div style="width:1px;height:20px;background:var(--border2)"></div>
+        <div class="main-header-title" id="headerTitle">نظرة عامة</div>
+      </div>
+      <div class="header-actions">
+        <div class="notif-bell" onclick="showPage('orders',document.querySelector('.sb-item:nth-child(8)'))">
+          🔔<div class="dot"></div>
+        </div>
+        <div class="mini-avatar" id="miniAvatarEl">
+          <span id="miniAvatarFallback">👤</span>
+          <img id="miniAvatarImg" src="" style="display:none;width:100%;height:100%;object-fit:cover">
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ── OVERVIEW ── -->
+      <div class="dash-page active" id="pg-overview">
+
+        <!-- Welcome Banner -->
+        <div class="welcome-banner">
+          <div class="welcome-ico">👋</div>
+          <div style="flex:1">
+            <div class="welcome-title">مرحباً بك في منصة طـود</div>
+            <div class="welcome-sub">هذا ملخص نشاط متجرك اليوم — كل شيء تحت سيطرتك!</div>
+          </div>
+          <button class="btn btn-primary" onclick="showPage('products',document.querySelector('.sb-item:nth-child(9)'))">+ إضافة منتج</button>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+          <div class="quick-btn" onclick="openModal('add-prod')"><div class="q-ico">🛍️</div>منتج جديد</div>
+          <div class="quick-btn" onclick="openModal('add-coupon')"><div class="q-ico">🎫</div>كوبون جديد</div>
+          <div class="quick-btn" onclick="showPage('orders',document.querySelector('.sb-item:nth-child(8)'))"><div class="q-ico">📦</div>الطلبات</div>
+          <div class="quick-btn" onclick="showPage('verify',document.querySelector('#sbVerifyItem'))"><div class="q-ico">🪪</div>التوثيق</div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card" style="--clr:var(--green)">
+            <div class="stat-ico" style="background:rgba(16,185,129,.15)">💰</div>
+            <div class="stat-lbl">إجمالي المبيعات</div>
+            <div class="stat-val" style="color:var(--green)" id="statRevenue">0 ر.س</div>
+            <div class="stat-change" id="statRevenueChange">ابدأ ببيع منتجاتك!</div>
+          </div>
+          <div class="stat-card" style="--clr:var(--p3)">
+            <div class="stat-ico" style="background:rgba(0,180,216,.15)">📦</div>
+            <div class="stat-lbl">الطلبات الكلية</div>
+            <div class="stat-val" style="color:var(--p3)" id="statOrders">0</div>
+            <div class="stat-change" id="statPending">0 معلق</div>
+          </div>
+          <div class="stat-card" style="--clr:var(--blue)">
+            <div class="stat-ico" style="background:rgba(59,130,246,.15)">🛍️</div>
+            <div class="stat-lbl">المنتجات</div>
+            <div class="stat-val" style="color:var(--blue)" id="statProducts">0</div>
+            <div class="stat-change" id="statProductsSub">في المتجر</div>
+          </div>
+          <div class="stat-card" style="--clr:var(--yellow)">
+            <div class="stat-ico" style="background:rgba(245,158,11,.15)">⏳</div>
+            <div class="stat-lbl">بانتظار المراجعة</div>
+            <div class="stat-val" style="color:var(--yellow)" id="statPendingReview">0</div>
+            <div class="stat-change">طلب يحتاج قبول</div>
+          </div>
+        </div>
+
+        <!-- Analytics Row -->
+        <div class="analytics-row">
+          <div class="analytics-card">
+            <div class="analytics-title">📈 المبيعات الأسبوعية</div>
+            <div class="mini-chart" id="miniChart">
+              <div class="mini-bar" style="height:20%"></div>
+              <div class="mini-bar" style="height:45%"></div>
+              <div class="mini-bar" style="height:30%"></div>
+              <div class="mini-bar" style="height:70%"></div>
+              <div class="mini-bar" style="height:55%"></div>
+              <div class="mini-bar" style="height:90%"></div>
+              <div class="mini-bar" style="height:65%"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:8px">
+              <span style="font-size:.68rem;color:var(--t3)">الأحد</span>
+              <span style="font-size:.68rem;color:var(--t3)">الجمعة</span>
+            </div>
+          </div>
+          <div class="analytics-card">
+            <div class="analytics-title">⚡ آخر النشاطات</div>
+            <div class="activity-list" id="activityList">
+              <div class="activity-item"><div class="activity-dot" style="background:var(--green)"></div><span style="color:var(--t2)">لا توجد نشاطات بعد</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <h3 style="font-size:.95rem;font-weight:800">📋 آخر الطلبات</h3>
+          <button class="btn btn-outline btn-sm" onclick="showPage('orders',document.querySelector('.sb-item:nth-child(8)'))">عرض الكل</button>
+        </div>
+        <div class="table-wrap" id="overviewOrdersTable">
+          <div class="empty-state"><div class="ico">📭</div><p>لا توجد طلبات بعد</p></div>
+        </div>
+      </div>
+
+      <!-- ── ORDERS ── -->
+      <div class="dash-page" id="pg-orders">
+        <div class="page-header">
+          <div><div class="page-title">📦 الطلبات</div><div class="page-sub">مراجعة وإدارة طلبات العملاء</div></div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <div class="search-bar"><input type="text" placeholder="بحث..." id="orderSearch" oninput="renderOrders()"></div>
+            <select class="form-select" style="width:auto;padding:8px 12px;font-size:.82rem" id="orderFilter" onchange="renderOrders()">
+              <option value="all">جميع الحالات</option>
+              <option value="pending">معلق</option>
+              <option value="paid">مقبول</option>
+              <option value="rejected">مرفوض</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap" id="ordersTable">
+          <div class="empty-state"><div class="ico">📭</div><p>لا توجد طلبات بعد</p></div>
+        </div>
+      </div>
+
+      <!-- ── PRODUCTS ── -->
+      <div class="dash-page" id="pg-products">
+        <div class="page-header">
+          <div><div class="page-title">🛍️ المنتجات</div><div class="page-sub">إدارة منتجات متجرك</div></div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <div class="search-bar"><input type="text" placeholder="بحث..." id="prodSearch" oninput="renderProducts()"></div>
+            <button class="btn btn-primary" onclick="openModal('add-prod')">+ إضافة منتج</button>
+          </div>
+        </div>
+        <div id="productsTable">
+          <div class="empty-state"><div class="ico">🛍️</div><p>لا توجد منتجات بعد — أضف منتجك الأول!</p></div>
+        </div>
+      </div>
+
+      <!-- ── COUPONS ── -->
+      <div class="dash-page" id="pg-coupons">
+        <div class="page-header">
+          <div><div class="page-title">🎫 الكوبونات</div><div class="page-sub">إنشاء وإدارة كوبونات الخصم</div></div>
+          <button class="btn btn-primary" onclick="openModal('add-coupon')">+ إضافة كوبون</button>
+        </div>
+        <div id="couponsTable">
+          <div class="empty-state"><div class="ico">🎫</div><p>لا توجد كوبونات بعد</p></div>
+        </div>
+      </div>
+
+      <!-- ── SETTINGS ── -->
+      <div class="dash-page" id="pg-settings">
+        <div class="page-header">
+          <div><div class="page-title">⚙️ إعدادات المتجر</div><div class="page-sub">تخصيص وإعداد متجرك</div></div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-title">🖼️ شعار المتجر</div>
+          <div class="img-upload" onclick="document.getElementById('logoFile').click()" id="logoUploadArea" style="min-height:100px">
+            <div style="font-size:2rem;margin-bottom:6px">🖼️</div>
+            <div style="font-size:.82rem;color:var(--t2);font-weight:600">اضغط لرفع الشعار</div>
+            <div style="font-size:.72rem;color:var(--t3);margin-top:4px">PNG, JPG, SVG — حجم أقصى 5MB</div>
+          </div>
+          <input type="file" id="logoFile" accept="image/*" style="display:none" onchange="handleLogoUpload(this)">
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-title">📝 معلومات المتجر</div>
+          <div class="form-group"><label class="form-label">اسم المتجر</label><input type="text" class="form-input" id="setStoreName" placeholder="متجر طـود"></div>
+          <div class="form-group">
+            <label class="form-label">رابط المتجر</label>
+            <div style="display:flex;gap:10px;align-items:center">
+              <span style="font-size:.82rem;color:var(--t3);white-space:nowrap">tod.store/</span>
+              <input type="text" class="form-input" id="setStoreSlug" placeholder="my-store" dir="ltr" style="flex:1">
+            </div>
+          </div>
+          <div class="form-group"><label class="form-label">وصف المتجر</label><textarea class="form-textarea" id="setStoreDesc" placeholder="وصف قصير لمتجرك..."></textarea></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+            <div>
+              <div class="form-label" style="margin-bottom:2px">رابط متجرك الحالي</div>
+              <div class="link-box" style="margin-top:4px">
+                <span id="storeLinkEl">tod.store/your-store</span>
+                <button class="btn btn-outline btn-xs" onclick="copyText(document.getElementById('storeLinkEl').textContent)">نسخ</button>
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="saveSettings()">💾 حفظ الإعدادات</button>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-title">🎨 مظهر المتجر</div>
+          <div class="setting-row">
+            <div><div class="setting-lbl">الوضع المظلم</div><div class="setting-desc">تفعيل الواجهة الداكنة</div></div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-lbl">إظهار شارة الموثّق</div><div class="setting-desc">تظهر في صفحة المتجر</div></div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-lbl">السماح بالتعليقات</div><div class="setting-desc">تعليقات العملاء على المنتجات</div></div>
+            <div class="toggle" onclick="this.classList.toggle('on')"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PAYMENTS ── -->
+      <div class="dash-page" id="pg-payments">
+        <div class="page-header">
+          <div><div class="page-title">🏦 بيانات التحويل البنكي</div><div class="page-sub">بيانات الدفع التي يراها العملاء</div></div>
+        </div>
+        <div class="settings-section">
+          <div class="settings-section-title">💳 معلومات الحساب البنكي</div>
+          <div class="form-group"><label class="form-label">رقم الآيبان (IBAN)</label><input type="text" class="form-input" id="payIBAN" placeholder="SA0000000000000000000000" dir="ltr"></div>
+          <div class="form-group"><label class="form-label">اسم المستفيد</label><input type="text" class="form-input" id="payBeneficiary" placeholder="محمد عبدالله العمري"></div>
+          <div class="form-group"><label class="form-label">اسم البنك</label><input type="text" class="form-input" id="payBank" placeholder="بنك الراجحي"></div>
+          <div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:11px;padding:12px;margin-bottom:16px;font-size:.8rem;color:var(--yellow);line-height:1.7">
+            ⚠️ تأكد من صحة بيانات حسابك البنكي — ستظهر للعملاء عند إتمام الشراء
+          </div>
+          <button class="btn btn-primary" onclick="savePayments()">💾 حفظ البيانات</button>
+        </div>
+      </div>
+
+      <!-- ── DISCORD ── -->
+      <div class="dash-page" id="pg-discord">
+        <div class="page-header"><div class="page-title">🤖 ربط ديسكورد</div></div>
+
+        <div class="settings-section">
+          <div class="settings-section-title">ربط السيرفر بالبوت</div>
+          <div class="bot-card">
+            <div class="bot-ico">🤖</div>
+            <div>
+              <div style="font-weight:800;margin-bottom:4px">بوت طـود الرسمي</div>
+              <div style="font-size:.8rem;color:var(--t2)">أضف البوت لسيرفرك لتفعيل منح الرتب التلقائي عند قبول الطلب</div>
+            </div>
+            <button class="btn btn-primary btn-sm" style="margin-right:auto;white-space:nowrap" onclick="showNotif('🔗 جارٍ فتح رابط دعوة البوت...')">إضافة البوت</button>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-title">🎭 ربط الرتب بالمنتجات</div>
+          <p style="color:var(--t2);font-size:.82rem;margin-bottom:14px">عند قبول طلب، يتم منح الرتبة المرتبطة بالمنتج تلقائياً</p>
+          <div id="roleBindTable">
+            <div class="empty-state" style="padding:20px"><div class="ico" style="font-size:1.5rem">🎭</div><p>أضف منتجات أولاً لربط الرتب</p></div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-title">🔔 إعدادات الإشعارات</div>
+          <div class="form-group"><label class="form-label">Channel ID — قناة استقبال الإشعارات</label><input type="text" class="form-input" placeholder="123456789012345678" id="notifChannelId" dir="ltr"></div>
+          <div class="setting-row"><div><div class="setting-lbl">إشعار طلب جديد</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="setting-row"><div><div class="setting-lbl">إشعار قبول الطلب</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="setting-row"><div><div class="setting-lbl">إشعار رفض الطلب</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+          <button class="btn btn-primary" style="margin-top:14px" onclick="showNotif('✅ تم حفظ إعدادات الإشعارات!')">حفظ</button>
+        </div>
+      </div>
+
+      <!-- ── VERIFY ── -->
+      <div class="dash-page" id="pg-verify">
+        <div class="page-header">
+          <div><div class="page-title">🪪 توثيق المتجر</div><div class="page-sub">وثّق متجرك للحصول على شارة الثقة وتفعيل جميع المميزات</div></div>
+          <div id="verifyHeaderStatus"></div>
+        </div>
+
+        <div id="verifyBanner" style="display:none"></div>
+
+        <div id="verifyFormSection">
+          <div style="display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start">
+            <div class="settings-section">
+              <div class="settings-section-title">📋 بيانات التوثيق</div>
+              <div class="form-group"><label class="form-label">الاسم الكامل (كما في الوثيقة) *</label><input type="text" class="form-input" id="vf-fullname" placeholder="محمد عبدالله العمري"></div>
+              <div class="form-row cols2">
+                <div class="form-group"><label class="form-label">نوع الوثيقة *</label>
+                  <select class="form-select" id="vf-doctype">
+                    <option value="national_id">بطاقة هوية وطنية</option>
+                    <option value="passport">جواز سفر</option>
+                    <option value="iqama">إقامة</option>
+                    <option value="commercial">سجل تجاري</option>
+                  </select>
+                </div>
+                <div class="form-group"><label class="form-label">رقم الوثيقة *</label><input type="text" class="form-input" id="vf-docnum" placeholder="1012345678" dir="ltr" maxlength="20"></div>
+              </div>
+              <div class="form-group"><label class="form-label">رقم الجوال المرتبط *</label><input type="text" class="form-input" id="vf-phone" placeholder="05XXXXXXXX" dir="ltr"></div>
+              <div class="form-group">
+                <label class="form-label">📎 رفع صورة الوثيقة *</label>
+                <div class="img-upload" onclick="document.getElementById('vf-docfile').click()" id="vfDocUploadArea" style="min-height:110px">
+                  <div style="font-size:2rem;margin-bottom:6px">📄</div>
+                  <div style="font-size:.82rem;color:var(--t2);font-weight:600">اضغط لرفع صورة الوثيقة</div>
+                  <div style="font-size:.72rem;color:var(--t3);margin-top:4px">JPG, PNG, PDF — حجم أقصى 10MB</div>
+                </div>
+                <input type="file" id="vf-docfile" accept="image/*,.pdf" style="display:none" onchange="handleVerifyDoc(this)">
+              </div>
+              <div style="background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);border-radius:11px;padding:14px;margin-bottom:18px">
+                <div style="display:flex;align-items:center;gap:8px;font-size:.82rem;font-weight:800;color:var(--yellow);margin-bottom:6px">⚠️ تنبيه مهم</div>
+                <ul style="color:var(--t2);font-size:.8rem;line-height:1.9;padding-right:16px">
+                  <li>تأكد أن صورة الوثيقة واضحة وغير مقطوعة</li>
+                  <li>سيتم مراجعة طلبك خلال <strong style="color:var(--yellow)">24 – 48 ساعة</strong></li>
+                  <li>بياناتك محمية ومشفرة ولن تُشارك مع أطراف ثالثة</li>
+                  <li>بعد القبول ستحصل على شارة ✅ الموثّق في متجرك</li>
+                </ul>
+              </div>
+              <button class="btn btn-primary" style="width:100%;padding:13px;font-size:.95rem" onclick="submitVerification()" id="vfSubmitBtn">📤 إرسال طلب التوثيق</button>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div class="settings-section" style="text-align:center;padding:24px">
+                <div style="font-size:3rem;margin-bottom:10px">🏅</div>
+                <div style="font-size:.95rem;font-weight:900;margin-bottom:6px">شارة المتجر الموثّق</div>
+                <div style="font-size:.8rem;color:var(--t2);line-height:1.7;margin-bottom:14px">بعد قبول التوثيق ستظهر هذه الشارة في صفحة متجرك لزيادة ثقة العملاء</div>
+                <div style="display:inline-flex;align-items:center;gap:7px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);border-radius:50px;padding:6px 16px;font-size:.82rem;font-weight:800;color:var(--green)">✅ متجر موثّق</div>
+              </div>
+              <div class="settings-section">
+                <div style="font-size:.88rem;font-weight:800;margin-bottom:14px">📌 خطوات التوثيق</div>
+                <div class="verify-step-done"><span class="vst-num vst-done">✓</span><span>إنشاء الحساب</span></div>
+                <div class="verify-step" id="vstep2"><span class="vst-num" id="vstep2num">2</span><span>رفع بيانات التوثيق</span></div>
+                <div class="verify-step" id="vstep3"><span class="vst-num vst-pending" id="vstep3num">3</span><span>مراجعة الفريق (24–48 ساعة)</span></div>
+                <div class="verify-step" id="vstep4"><span class="vst-num vst-pending" id="vstep4num">4</span><span>الحصول على شارة الموثّق</span></div>
+              </div>
+              <div class="settings-section">
+                <div style="font-size:.88rem;font-weight:800;margin-bottom:10px">💬 تحتاج مساعدة؟</div>
+                <div style="font-size:.8rem;color:var(--t2);line-height:1.8">إذا مضت 48 ساعة ولم تتلقَّ ردّاً، تواصل معنا عبر سيرفر الدعم في ديسكورد</div>
+                <button class="btn btn-outline btn-sm" style="margin-top:10px;width:100%" onclick="showNotif('🔗 جارٍ فتح سيرفر الدعم...')">سيرفر الدعم</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="verifyStatusSection" style="display:none"></div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<!-- TOD Watermark -->
+<div class="tod-watermark">
+  <svg width="14" height="14" viewBox="0 0 120 120" fill="none"><polygon points="10,10 110,10 110,35 70,35 70,15 50,15 50,35 10,35" fill="#00b4d8"/><polygon points="50,35 70,35 70,95 60,110 50,95" fill="#00b4d8"/></svg>
+  طـود — منصة المتاجر الرقمية
+</div>
+
+<!-- ══ MODALS ══ -->
+
+<!-- ADD PRODUCT -->
+<div class="modal-overlay" id="modal-add-prod">
+  <div class="modal wide">
+    <div class="modal-close" onclick="closeModal('add-prod')">✕</div>
+    <div class="modal-title">🛍️ إضافة منتج</div>
+    <div class="modal-sub">أضف منتجاً جديداً لمتجرك</div>
+    <div class="form-group">
+      <label class="form-label">🖼️ صورة المنتج</label>
+      <div class="img-upload" onclick="document.getElementById('prodImgFile').click()" id="prodImgArea">
+        <div style="font-size:1.8rem">🖼️</div>
+        <div style="font-size:.78rem;color:var(--t2)">اضغط لإضافة صورة</div>
+      </div>
+      <input type="file" id="prodImgFile" accept="image/*" style="display:none" onchange="previewProdImg(this)">
+    </div>
+    <div class="form-row cols2">
+      <div class="form-group"><label class="form-label">اسم المنتج *</label><input type="text" class="form-input" id="p-name" placeholder="مثال: باقة VIP"></div>
+      <div class="form-group"><label class="form-label">النوع</label>
+        <select class="form-select" id="p-type"><option value="rank">رتبة</option><option value="pack">باقة</option><option value="vip">VIP</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">السعر (ر.س) *</label><input type="number" class="form-input" id="p-price" placeholder="99"></div>
+      <div class="form-group"><label class="form-label">Role ID (ديسكورد)</label><input type="text" class="form-input" id="p-role" placeholder="123456789012" dir="ltr"></div>
+    </div>
+    <div class="form-group"><label class="form-label">الوصف</label><textarea class="form-textarea" id="p-desc" placeholder="وصف المنتج..."></textarea></div>
+    <div style="display:flex;gap:10px;margin-top:4px">
+      <label style="display:flex;align-items:center;gap:7px;font-size:.82rem;cursor:pointer"><input type="checkbox" id="p-hot"> 🔥 رائج</label>
+      <label style="display:flex;align-items:center;gap:7px;font-size:.82rem;cursor:pointer"><input type="checkbox" id="p-new"> ✨ جديد</label>
+    </div>
+    <button class="btn btn-primary" style="width:100%;padding:12px;margin-top:16px" onclick="addProduct()">إضافة المنتج</button>
+  </div>
+</div>
+
+<!-- ADD COUPON -->
+<div class="modal-overlay" id="modal-add-coupon">
+  <div class="modal">
+    <div class="modal-close" onclick="closeModal('add-coupon')">✕</div>
+    <div class="modal-title">🎫 إضافة كوبون</div>
+    <div class="modal-sub">أنشئ كوبون خصم جديد</div>
+    <div class="form-group"><label class="form-label">كود الكوبون *</label><input type="text" class="form-input" id="c-code" placeholder="WELCOME20" dir="ltr" style="text-transform:uppercase"></div>
+    <div class="form-row cols2">
+      <div class="form-group"><label class="form-label">نوع الخصم</label>
+        <select class="form-select" id="c-type"><option value="percent">نسبة %</option><option value="fixed">مبلغ ثابت ر.س</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">القيمة *</label><input type="number" class="form-input" id="c-val" placeholder="20"></div>
+    </div>
+    <div class="form-group"><label class="form-label">الحد الأقصى للاستخدام</label><input type="number" class="form-input" id="c-max" placeholder="100"></div>
+    <button class="btn btn-primary" style="width:100%;padding:12px;margin-top:8px" onclick="addCoupon()">إضافة الكوبون</button>
+  </div>
+</div>
+
+<!-- ORDER DETAIL -->
+<div class="modal-overlay" id="modal-order-detail">
+  <div class="modal full">
+    <div class="modal-close" onclick="closeModal('order-detail')">✕</div>
+    <div class="modal-title">📦 تفاصيل الطلب</div>
+
+    <div class="od-section">
+      <div class="od-title">معلومات الطلب</div>
+      <div class="od-row"><span class="od-lbl">رقم الطلب</span><span class="od-val" id="od-id">—</span></div>
+      <div class="od-row"><span class="od-lbl">المنتجات</span><span class="od-val" id="od-items">—</span></div>
+      <div class="od-row"><span class="od-lbl">المبلغ الكلي</span><span class="od-val" style="color:var(--p3)" id="od-total">—</span></div>
+      <div class="od-row"><span class="od-lbl">الحالة</span><span id="od-status">—</span></div>
+      <div class="od-row"><span class="od-lbl">التاريخ</span><span class="od-val" id="od-date">—</span></div>
+    </div>
+
+    <div class="od-section">
+      <div class="od-title">معلومات العميل</div>
+      <div class="od-row"><span class="od-lbl">ديسكورد</span><span class="od-val" id="od-discord">—</span></div>
+    </div>
+
+    <div class="od-section">
+      <div class="od-title">إيصال التحويل</div>
+      <img id="od-receipt" src="" alt="الإيصال" class="receipt-viewer">
+    </div>
+
+    <div class="od-actions" id="od-action-btns">
+      <button class="btn btn-success" onclick="acceptOrder()">✅ قبول وإرسال الرتبة</button>
+      <button class="btn btn-danger" onclick="rejectOrder()">❌ رفض الطلب</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCRIPT ══ -->
+<script>
+// ─── DATA ─────────────────────────────────────────
+let products = [];
+let orders   = [];
+let coupons  = [];
+let currentOrderId = null;
+let storeLogo = null;
+let activities = [];
+
+let storeInfo = {
+  name:'', slug:'', desc:'',
+  iban:'', beneficiary:'', bank:'',
+  logo: null
+};
+
+let user = {
+  name:'المستخدم',
+  discordTag:'user#0000',
+  avatar: null
+};
+
+// ─── DISCORD OAUTH CALLBACK HANDLER ──────────────────
+function handleDiscordCallback() {
+  const hash = window.location.hash;
+  if (!hash || !hash.includes('access_token')) return false;
+
+  const params = new URLSearchParams(hash.slice(1));
+  const accessToken = params.get('access_token');
+  const returnedState = params.get('state');
+  const savedState = localStorage.getItem('discord_oauth_state');
+
+  // التحقق من الـ state لأمان OAuth
+  if (returnedState !== savedState) {
+    showNotif('❌ خطأ في التحقق من هوية Discord', 'error');
+    return false;
+  }
+
+  // مسح الـ hash من الـ URL
+  window.history.replaceState(null, '', window.location.pathname);
+  localStorage.removeItem('discord_oauth_state');
+
+  // جلب بيانات المستخدم من Discord API
+  fetch('https://discord.com/api/users/@me', {
+    headers: { Authorization: 'Bearer ' + accessToken }
+  })
+  .then(r => r.json())
+  .then(discordUser => {
+    const avatarUrl = discordUser.avatar
+      ? `https://cdn.discordapp.com/avatars/${discordUser.id}/${discordUser.avatar}.png?size=128`
+      : null;
+
+    const userData = {
+      id: discordUser.id,
+      name: discordUser.global_name || discordUser.username,
+      username: discordUser.username,
+      discriminator: discordUser.discriminator,
+      discordTag: discordUser.discriminator !== '0'
+        ? discordUser.username + '#' + discordUser.discriminator
+        : '@' + discordUser.username,
+      avatar: avatarUrl,
+      accessToken: accessToken,
+      loginMethod: 'discord',
+      loginTime: Date.now()
+    };
+
+    localStorage.setItem('tawd_user', JSON.stringify(userData));
+    applyUserToUI(userData);
+    addActivity('🔗 تم تسجيل الدخول بديسكورد', 'var(--green)');
+    showNotif('✅ مرحباً ' + userData.name + '!');
+  })
+  .catch(() => {
+    // في حال فشل الـ API استخدم بيانات مؤقتة
+    const userData = {
+      name: 'مستخدم ديسكورد',
+      discordTag: 'Discord User',
+      avatar: null,
+      loginMethod: 'discord',
+      loginTime: Date.now()
+    };
+    localStorage.setItem('tawd_user', JSON.stringify(userData));
+    applyUserToUI(userData);
+    showNotif('✅ تم تسجيل الدخول بنجاح!');
+  });
+
+  return true;
+}
+
+function applyUserToUI(userData) {
+  document.getElementById('sbUsername').textContent = userData.name || 'المستخدم';
+  document.getElementById('sbDiscordTag').textContent = userData.discordTag || '—';
+  document.getElementById('miniAvatarFallback').textContent = (userData.name || '?')[0];
+
+  if (userData.avatar) {
+    const sbFallback = document.getElementById('sbAvatarFallback');
+    const sbImg = document.getElementById('sbAvatarImg');
+    const miniFallback = document.getElementById('miniAvatarFallback');
+    const miniImg = document.getElementById('miniAvatarImg');
+
+    if (sbFallback) sbFallback.style.display = 'none';
+    if (sbImg) { sbImg.src = userData.avatar; sbImg.style.display = ''; }
+    if (miniFallback) miniFallback.style.display = 'none';
+    if (miniImg) { miniImg.src = userData.avatar; miniImg.style.display = ''; }
+  }
+
+  // تعيين اسم المتجر إن وجد
+  if (userData.storeName && !storeInfo.name) {
+    storeInfo.name = userData.storeName;
+    const sbStoreEl = document.getElementById('sbStoreName');
+    if (sbStoreEl) sbStoreEl.textContent = userData.storeName;
+  }
+}
+
+function loadDiscordUser() {
+  // 1. تحقق أولاً من OAuth callback
+  if (handleDiscordCallback()) return;
+
+  // 2. تحقق من بيانات محفوظة في localStorage
+  const saved = localStorage.getItem('tawd_user');
+  if (saved) {
+    try {
+      const userData = JSON.parse(saved);
+      // التحقق من انتهاء الجلسة (24 ساعة)
+      const sessionAge = Date.now() - (userData.loginTime || 0);
+      if (sessionAge < 24 * 60 * 60 * 1000) {
+        applyUserToUI(userData);
+        addActivity('👋 مرحباً بعودتك، ' + userData.name, 'var(--p)');
+        return;
+      }
+    } catch(e) {}
+  }
+
+  // 3. لا يوجد مستخدم مسجّل — إعادة توجيه لصفحة الهبوط
+  showNotif('⚠️ يرجى تسجيل الدخول أولاً', 'warn');
+  setTimeout(() => { window.location.href = 'tawd_platform.html'; }, 1500);
+}
+
+function logoutUser() {
+  localStorage.removeItem('tawd_user');
+  localStorage.removeItem('discord_oauth_state');
+  showNotif('👋 تم تسجيل الخروج');
+  setTimeout(() => { window.location.href = 'tawd_platform.html'; }, 900);
+}
+
+// ─── PAGE NAV ─────────────────────────────────────
+const pageTitles = {
+  overview:'نظرة عامة', orders:'الطلبات', products:'المنتجات',
+  coupons:'الكوبونات', settings:'إعدادات المتجر',
+  payments:'بيانات التحويل البنكي', discord:'ربط ديسكورد',
+  verify:'توثيق المتجر'
+};
+function showPage(page, clickedEl){
+  document.querySelectorAll('.dash-page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  const el = document.getElementById('pg-'+page);
+  if(el) el.classList.add('active');
+  if(clickedEl) clickedEl.classList.add('active');
+  document.getElementById('headerTitle').textContent = pageTitles[page]||page;
+  if(page==='overview') updateOverview();
+  if(page==='orders') renderOrders();
+  if(page==='products') renderProducts();
+  if(page==='coupons') renderCoupons();
+  if(page==='discord') renderRoleBinds();
+  if(page==='verify') renderVerifyState();
+}
+
+// ─── MODALS ───────────────────────────────────────
+function openModal(n){ const e=document.getElementById('modal-'+n); if(e){e.classList.add('open');document.body.style.overflow='hidden'}}
+function closeModal(n){ const e=document.getElementById('modal-'+n); if(e){e.classList.remove('open');document.body.style.overflow=''}}
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o){o.classList.remove('open');document.body.style.overflow=''}}));
+
+// ─── ACTIVITY LOG ─────────────────────────────────
+function addActivity(text, color='var(--p)'){
+  activities.unshift({text, color, time: new Date().toLocaleTimeString('ar-SA')});
+  if(activities.length > 5) activities.pop();
+  renderActivity();
+}
+function renderActivity(){
+  const list = document.getElementById('activityList');
+  if(!list) return;
+  if(!activities.length){
+    list.innerHTML='<div class="activity-item"><div class="activity-dot" style="background:var(--green)"></div><span style="color:var(--t2)">لا توجد نشاطات بعد</span></div>';
+    return;
+  }
+  list.innerHTML = activities.map(a=>`
+    <div class="activity-item">
+      <div class="activity-dot" style="background:${a.color}"></div>
+      <span style="flex:1;color:var(--t)">${a.text}</span>
+      <span style="color:var(--t3);font-size:.7rem">${a.time}</span>
+    </div>
+  `).join('');
+}
+
+// ─── OVERVIEW ─────────────────────────────────────
+function updateOverview(){
+  const revenue = orders.filter(o=>o.status==='paid').reduce((s,o)=>s+o.total,0);
+  const pending = orders.filter(o=>o.status==='pending').length;
+  document.getElementById('statRevenue').textContent = revenue ? revenue+' ر.س' : '0 ر.س';
+  document.getElementById('statRevenueChange').textContent = revenue ? '↑ مبيعات ممتازة!' : 'ابدأ ببيع منتجاتك!';
+  document.getElementById('statOrders').textContent = orders.length;
+  document.getElementById('statPending').textContent = pending+' معلق';
+  document.getElementById('statProducts').textContent = products.length;
+  document.getElementById('statProductsSub').textContent = products.length ? 'منتج في المتجر' : 'لا توجد منتجات';
+  document.getElementById('statPendingReview').textContent = pending;
+  document.getElementById('pendingBadge').textContent = pending;
+
+  const recent = orders.slice(-5).reverse();
+  const wrap = document.getElementById('overviewOrdersTable');
+  if(!recent.length){ wrap.innerHTML='<div class="empty-state"><div class="ico">📭</div><p>لا توجد طلبات بعد</p></div>'; return; }
+  wrap.innerHTML = `<table><thead><tr><th>رقم الطلب</th><th>المنتجات</th><th>المبلغ</th><th>ديسكورد</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>
+    ${recent.map(o=>`<tr>
+      <td style="font-family:monospace;color:var(--p3)">#${String(o.id).slice(-5)}</td>
+      <td>${o.items.map(i=>i.name).join(', ')}</td>
+      <td style="font-weight:800">${o.total} ر.س</td>
+      <td style="color:var(--t2)">${o.discordId}</td>
+      <td>${statusPill(o.status)}</td>
+      <td><button class="btn btn-outline btn-xs" onclick="viewOrder(${o.id})">معاينة</button></td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+// ─── ORDERS ───────────────────────────────────────
+function renderOrders(){
+  const filter = document.getElementById('orderFilter')?.value || 'all';
+  const q = (document.getElementById('orderSearch')?.value||'').toLowerCase();
+  let filtered = filter==='all' ? orders : orders.filter(o=>o.status===filter);
+  if(q) filtered = filtered.filter(o=>o.discordId.toLowerCase().includes(q)||o.items.some(i=>i.name.toLowerCase().includes(q)));
+  const wrap = document.getElementById('ordersTable');
+  if(!filtered.length){ wrap.innerHTML='<div class="empty-state"><div class="ico">📭</div><p>لا توجد طلبات</p></div>'; return; }
+  wrap.innerHTML = `<table><thead><tr><th>#</th><th>المنتجات</th><th>المبلغ</th><th>ديسكورد</th><th>الحالة</th><th>التاريخ</th><th>إجراء</th></tr></thead><tbody>
+    ${filtered.slice().reverse().map(o=>`<tr>
+      <td style="font-family:monospace;color:var(--p3)">#${String(o.id).slice(-5)}</td>
+      <td style="max-width:180px">${o.items.map(i=>i.name).join(', ')}</td>
+      <td style="font-weight:800">${o.total} ر.س</td>
+      <td style="color:var(--t2)">${o.discordId}</td>
+      <td>${statusPill(o.status)}</td>
+      <td style="color:var(--t3);font-size:.76rem">${o.date}</td>
+      <td><button class="btn btn-outline btn-xs" onclick="viewOrder(${o.id})">🔍 معاينة</button></td>
+    </tr>`).join('')}
+  </tbody></table>`;
+  document.getElementById('pendingBadge').textContent = orders.filter(o=>o.status==='pending').length;
+}
+
+function statusPill(s){
+  if(s==='pending') return '<span class="pill pill-pending">⏳ معلق</span>';
+  if(s==='paid')    return '<span class="pill pill-paid">✅ مقبول</span>';
+  if(s==='rejected')return '<span class="pill pill-rejected">❌ مرفوض</span>';
+  return s;
+}
+
+function viewOrder(id){
+  const o = orders.find(x=>x.id===id);
+  if(!o) return;
+  currentOrderId = id;
+  document.getElementById('od-id').textContent = '#'+String(o.id).slice(-5);
+  document.getElementById('od-items').textContent = o.items.map(i=>i.name).join(' + ');
+  document.getElementById('od-total').textContent = o.total+' ر.س';
+  document.getElementById('od-status').innerHTML = statusPill(o.status);
+  document.getElementById('od-date').textContent = o.date;
+  document.getElementById('od-discord').textContent = o.discordId;
+  const receiptEl = document.getElementById('od-receipt');
+  if(o.receipt){ receiptEl.src = o.receipt; receiptEl.style.display=''; }
+  else { receiptEl.style.display='none'; }
+  document.getElementById('od-action-btns').style.display = o.status==='pending' ? '' : 'none';
+  openModal('order-detail');
+}
+
+function acceptOrder(){
+  const o = orders.find(x=>x.id===currentOrderId);
+  if(!o) return;
+  const btn = event.target;
+  btn.innerHTML = '<div class="loader"></div> جارٍ منح الرتبة...'; btn.disabled=true;
+  setTimeout(()=>{
+    o.status = 'paid';
+    closeModal('order-detail');
+    renderOrders(); updateOverview();
+    addActivity('✅ تم قبول الطلب #'+String(o.id).slice(-5)+' لـ '+o.discordId, 'var(--green)');
+    showNotif('✅ تم قبول الطلب ومنح الرتبة تلقائياً لـ '+o.discordId);
+    btn.innerHTML='✅ قبول وإرسال الرتبة'; btn.disabled=false;
+  }, 1600);
+}
+
+function rejectOrder(){
+  const o = orders.find(x=>x.id===currentOrderId);
+  if(!o) return;
+  o.status = 'rejected';
+  closeModal('order-detail');
+  renderOrders(); updateOverview();
+  addActivity('❌ تم رفض الطلب #'+String(o.id).slice(-5), 'var(--red)');
+  showNotif('❌ تم رفض الطلب #'+String(o.id).slice(-5));
+}
+
+// ─── PRODUCTS ─────────────────────────────────────
+let currentProdImg = null;
+function previewProdImg(input){
+  if(input.files&&input.files[0]){
+    const r=new FileReader();
+    r.onload=e=>{ currentProdImg=e.target.result; document.getElementById('prodImgArea').innerHTML=`<img src="${e.target.result}" style="max-height:110px;border-radius:8px;object-fit:contain">`; };
+    r.readAsDataURL(input.files[0]);
+  }
+}
+function addProduct(){
+  const name = document.getElementById('p-name').value.trim();
+  const price = parseFloat(document.getElementById('p-price').value);
+  if(!name||!price){ showNotif('⚠️ اسم المنتج والسعر مطلوبان','warn'); return; }
+  const p={
+    id: Date.now(), name, price,
+    type: document.getElementById('p-type').value,
+    roleId: document.getElementById('p-role').value.trim(),
+    desc: document.getElementById('p-desc').value.trim(),
+    imgData: currentProdImg, emoji:'🛍️',
+    hot: document.getElementById('p-hot').checked,
+    isNew: document.getElementById('p-new').checked,
+    sales: 0, active: true
+  };
+  products.push(p);
+  closeModal('add-prod'); renderProducts(); updateOverview(); renderRoleBinds();
+  addActivity('🛍️ تم إضافة منتج جديد: '+name, 'var(--blue)');
+  showNotif('✅ تم إضافة "'+name+'" بنجاح!');
+  ['p-name','p-price','p-role','p-desc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('p-hot').checked=false; document.getElementById('p-new').checked=false;
+  document.getElementById('prodImgArea').innerHTML='<div style="font-size:1.8rem">🖼️</div><div style="font-size:.78rem;color:var(--t2)">اضغط لإضافة صورة</div>';
+  currentProdImg=null;
+}
+function renderProducts(){
+  const q = (document.getElementById('prodSearch')?.value||'').toLowerCase();
+  const filtered = products.filter(p=>p.name.toLowerCase().includes(q));
+  const wrap = document.getElementById('productsTable');
+  if(!filtered.length){ wrap.innerHTML='<div class="empty-state"><div class="ico">🛍️</div><p>لا توجد منتجات بعد — أضف منتجك الأول!</p></div>'; return; }
+  // Card view
+  wrap.innerHTML=`<div class="products-grid">
+    ${filtered.map(p=>`
+      <div class="product-card">
+        <div class="product-card-img">
+          ${p.imgData?`<img src="${p.imgData}">`:`<span>${p.emoji}</span>`}
+          ${p.hot?'<span class="product-card-badge" style="background:rgba(245,99,11,.8);color:#fff">🔥 رائج</span>':''}
+          ${p.isNew?'<span class="product-card-badge" style="background:rgba(0,180,216,.8);color:#fff;top:8px;left:8px;right:auto">✨ جديد</span>':''}
+        </div>
+        <div class="product-card-body">
+          <div class="product-card-name">${p.name}</div>
+          <div class="product-card-price">${p.price} ر.س</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <span class="pill ${p.active?'pill-active':'pill-rejected'}">${p.active?'نشط':'موقوف'}</span>
+            <span style="font-size:.72rem;color:var(--t3)">${p.sales} مبيعة</span>
+          </div>
+          <div class="product-card-actions">
+            <button class="btn btn-outline btn-xs" style="flex:1" onclick="toggleProduct(${p.id})">${p.active?'⏸':'▶'}</button>
+            <button class="btn btn-danger btn-xs" onclick="deleteProduct(${p.id})">🗑</button>
+          </div>
+        </div>
+      </div>
+    `).join('')}
+  </div>`;
+}
+function toggleProduct(id){ const p=products.find(x=>x.id===id); if(p) p.active=!p.active; renderProducts(); }
+function deleteProduct(id){ products=products.filter(p=>p.id!==id); renderProducts(); updateOverview(); renderRoleBinds(); showNotif('🗑️ تم حذف المنتج'); }
+
+// ─── COUPONS ──────────────────────────────────────
+function addCoupon(){
+  const code=document.getElementById('c-code').value.toUpperCase().trim();
+  const val=parseFloat(document.getElementById('c-val').value);
+  if(!code||!val){ showNotif('⚠️ الكود والقيمة مطلوبة','warn'); return; }
+  coupons.push({ id:Date.now(), code, type:document.getElementById('c-type').value, value:val, max:parseInt(document.getElementById('c-max').value)||999, used:0, active:true });
+  closeModal('add-coupon'); renderCoupons();
+  addActivity('🎫 تم إضافة كوبون: '+code, 'var(--yellow)');
+  showNotif('✅ تم إضافة الكوبون: '+code);
+  ['c-code','c-val','c-max'].forEach(id=>document.getElementById(id).value='');
+}
+function renderCoupons(){
+  const wrap=document.getElementById('couponsTable');
+  if(!coupons.length){ wrap.innerHTML='<div class="empty-state"><div class="ico">🎫</div><p>لا توجد كوبونات بعد</p></div>'; return; }
+  wrap.innerHTML=`<div class="coupons-grid">
+    ${coupons.map(c=>`
+      <div class="coupon-card">
+        <div class="coupon-code">${c.code}</div>
+        <div class="coupon-meta">${c.type==='percent'?'خصم '+c.value+'%':'خصم '+c.value+' ر.س'} — ${c.type==='percent'?'نسبة مئوية':'مبلغ ثابت'}</div>
+        <div class="coupon-bar"><div class="coupon-bar-fill" style="width:${Math.min(100,c.used/c.max*100)}%"></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:.72rem;color:var(--t3)">${c.used}/${c.max} استخدام</span>
+          <span class="pill ${c.active?'pill-active':'pill-rejected'}">${c.active?'نشط':'منتهي'}</span>
+        </div>
+        <button class="btn btn-danger btn-xs" style="width:100%;margin-top:10px" onclick="deleteCoupon(${c.id})">🗑 حذف</button>
+      </div>
+    `).join('')}
+  </div>`;
+}
+function deleteCoupon(id){ coupons=coupons.filter(c=>c.id!==id); renderCoupons(); showNotif('🗑️ تم حذف الكوبون'); }
+
+// ─── ROLE BINDS ───────────────────────────────────
+function renderRoleBinds(){
+  const wrap=document.getElementById('roleBindTable');
+  if(!products.length){ wrap.innerHTML='<div class="empty-state" style="padding:16px"><div class="ico" style="font-size:1.5rem">🎭</div><p>أضف منتجات أولاً لربط الرتب</p></div>'; return; }
+  wrap.innerHTML=`<table><thead><tr><th>المنتج</th><th>Role ID الحالي</th><th>Role ID جديد</th><th>حفظ</th></tr></thead><tbody>
+    ${products.map(p=>`<tr>
+      <td style="font-weight:700">${p.name}</td>
+      <td style="font-family:monospace;color:var(--t3)">${p.roleId||'غير مربوط'}</td>
+      <td><input type="text" class="form-input" style="padding:6px 10px;font-size:.8rem" id="role-${p.id}" value="${p.roleId||''}" placeholder="123456789012345678" dir="ltr"></td>
+      <td><button class="btn btn-outline btn-xs" onclick="saveRoleBind(${p.id})">حفظ</button></td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+function saveRoleBind(id){
+  const p=products.find(x=>x.id===id); if(!p) return;
+  p.roleId=document.getElementById('role-'+id).value.trim();
+  renderRoleBinds(); showNotif('✅ تم ربط الرتبة بـ "'+p.name+'"');
+}
+
+// ─── SETTINGS ────────────────────────────────────
+function handleLogoUpload(input){
+  if(input.files&&input.files[0]){
+    const r=new FileReader();
+    r.onload=e=>{
+      storeLogo=e.target.result; storeInfo.logo=e.target.result;
+      document.getElementById('logoUploadArea').innerHTML=`<img src="${e.target.result}" style="max-height:80px;border-radius:8px">`;
+      document.getElementById('sbStoreIcoFallback').style.display='none';
+      document.getElementById('sbStoreIcoImg').src=e.target.result;
+      document.getElementById('sbStoreIcoImg').style.display='';
+      showNotif('✅ تم رفع شعار المتجر!');
+    };
+    r.readAsDataURL(input.files[0]);
+  }
+}
+function saveSettings(){
+  const name=document.getElementById('setStoreName').value.trim();
+  const slug=document.getElementById('setStoreSlug').value.trim();
+  if(name){ storeInfo.name=name; document.getElementById('sbStoreName').textContent=name; }
+  if(slug){ storeInfo.slug=slug; document.getElementById('storeLinkEl').textContent='tod.store/'+slug; }
+  storeInfo.desc=document.getElementById('setStoreDesc').value.trim();
+  showNotif('✅ تم حفظ إعدادات المتجر!');
+}
+function savePayments(){
+  storeInfo.iban=document.getElementById('payIBAN').value.trim();
+  storeInfo.beneficiary=document.getElementById('payBeneficiary').value.trim();
+  storeInfo.bank=document.getElementById('payBank').value.trim();
+  showNotif('✅ تم حفظ بيانات التحويل البنكي!');
+}
+
+// ─── VERIFICATION ─────────────────────────────────
+let verifyState = { status: 'none', data: null };
+let verifyDocData = null;
+
+function handleVerifyDoc(input){
+  if(input.files&&input.files[0]){
+    const r=new FileReader();
+    r.onload=e=>{
+      verifyDocData=e.target.result;
+      const area=document.getElementById('vfDocUploadArea');
+      const isPdf = input.files[0].type === 'application/pdf';
+      if(isPdf){
+        area.innerHTML=`<div style="font-size:2.2rem">📄</div><div style="font-size:.82rem;color:var(--green);font-weight:700;margin-top:6px">✅ تم رفع الملف: ${input.files[0].name}</div>`;
+      } else {
+        area.innerHTML=`<img src="${e.target.result}" style="max-height:140px;border-radius:8px;object-fit:contain"><div style="font-size:.75rem;color:var(--green);margin-top:7px;font-weight:700">✅ تم رفع الصورة</div>`;
+      }
+    };
+    r.readAsDataURL(input.files[0]);
+  }
+}
+
+function submitVerification(){
+  const fullname = document.getElementById('vf-fullname').value.trim();
+  const doctype  = document.getElementById('vf-doctype').value;
+  const docnum   = document.getElementById('vf-docnum').value.trim();
+  const phone    = document.getElementById('vf-phone').value.trim();
+  if(!fullname){ showNotif('⚠️ الاسم الكامل مطلوب','warn'); return; }
+  if(!docnum)  { showNotif('⚠️ رقم الوثيقة مطلوب','warn'); return; }
+  if(!phone)   { showNotif('⚠️ رقم الجوال مطلوب','warn'); return; }
+  if(!verifyDocData){ showNotif('⚠️ يرجى رفع صورة الوثيقة','warn'); return; }
+  const btn = document.getElementById('vfSubmitBtn');
+  btn.innerHTML='<div class="loader"></div> جارٍ الإرسال...'; btn.disabled=true;
+  setTimeout(()=>{
+    verifyState = { status:'pending', data:{ fullname, doctype, docnum, phone, docImg:verifyDocData, submittedAt:new Date().toLocaleString('ar-SA') }};
+    btn.innerHTML='📤 إرسال طلب التوثيق'; btn.disabled=false;
+    renderVerifyState();
+    document.getElementById('verifyStatusBadge').textContent='قيد المراجعة';
+    document.getElementById('verifyStatusBadge').style.background='var(--yellow)';
+    showNotif('✅ تم إرسال طلب التوثيق! سيتم مراجعته خلال 24–48 ساعة');
+  }, 1800);
+}
+
+function renderVerifyState(){
+  const s = verifyState;
+  const bannerEl = document.getElementById('verifyBanner');
+  const formEl   = document.getElementById('verifyFormSection');
+  const statusEl = document.getElementById('verifyStatusSection');
+  const headerEl = document.getElementById('verifyHeaderStatus');
+  if(s.status==='none'){ bannerEl.style.display='none'; formEl.style.display=''; statusEl.style.display='none'; return; }
+  formEl.style.display='none'; bannerEl.style.display='flex';
+  if(s.status==='pending'){
+    bannerEl.className='verify-banner verify-banner-pending';
+    bannerEl.innerHTML=`<div style="font-size:2rem">⏳</div><div><div style="font-size:.95rem;font-weight:900;margin-bottom:3px">طلب التوثيق قيد المراجعة</div><div style="font-weight:400;font-size:.82rem;opacity:.85">سيتم مراجعة بياناتك خلال <strong>24–48 ساعة</strong>. أُرسل في: ${s.data.submittedAt}</div></div>`;
+    statusEl.style.display='block';
+    statusEl.innerHTML=`
+      <div style="display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start">
+        <div class="settings-section">
+          <div class="settings-section-title">📋 البيانات المرسلة</div>
+          <div class="od-section" style="margin-bottom:0">
+            <div class="od-row"><span class="od-lbl">الاسم الكامل</span><span class="od-val">${s.data.fullname}</span></div>
+            <div class="od-row"><span class="od-lbl">نوع الوثيقة</span><span class="od-val">${docTypeLabel(s.data.doctype)}</span></div>
+            <div class="od-row"><span class="od-lbl">رقم الوثيقة</span><span class="od-val" style="font-family:monospace">${s.data.docnum}</span></div>
+            <div class="od-row"><span class="od-lbl">رقم الجوال</span><span class="od-val" style="font-family:monospace">${s.data.phone}</span></div>
+            <div class="od-row" style="border:none"><span class="od-lbl">الحالة</span><span class="pill pill-pending">⏳ قيد المراجعة</span></div>
+          </div>
+          <div style="margin-top:14px">
+            <label class="form-label">صورة الوثيقة المرفوعة</label>
+            <img src="${s.data.docImg}" class="verify-doc-preview" onerror="this.style.display='none'">
+          </div>
+        </div>
+        <div class="settings-section" style="text-align:center;padding:24px">
+          <div style="font-size:3rem;margin-bottom:10px;animation:spin 3s linear infinite">⏳</div>
+          <div style="font-size:.92rem;font-weight:800;margin-bottom:8px;color:var(--yellow)">بانتظار المراجعة</div>
+          <div style="font-size:.8rem;color:var(--t2);line-height:1.8">فريقنا يراجع بياناتك حالياً.<br>ستصلك إشعار عند اتخاذ القرار.</div>
+          <button class="btn btn-danger btn-sm" style="margin-top:16px;width:100%" onclick="cancelVerify()">إلغاء الطلب وإعادة الإرسال</button>
+        </div>
+      </div>`;
+    document.getElementById('vstep2').className='verify-step done';
+    document.getElementById('vstep3').className='verify-step done';
+    headerEl.innerHTML='<span class="pill pill-pending">⏳ قيد المراجعة</span>';
+  }
+  if(s.status==='approved'){
+    bannerEl.className='verify-banner verify-banner-approved';
+    bannerEl.innerHTML=`<div style="font-size:2rem">✅</div><div><div style="font-size:.95rem;font-weight:900;margin-bottom:3px">🎉 تم قبول التوثيق بنجاح!</div><div style="font-weight:400;font-size:.82rem;opacity:.85">متجرك الآن موثّق وتظهر عليه شارة الثقة</div></div>`;
+    statusEl.style.display='block';
+    statusEl.innerHTML=`<div class="settings-section" style="text-align:center;padding:36px"><div style="font-size:4rem;margin-bottom:16px">🏅</div><div style="font-size:1.3rem;font-weight:900;margin-bottom:8px;color:var(--green)">مبروك! متجرك موثّق ✅</div><div style="font-size:.88rem;color:var(--t2);margin-bottom:20px">شارة الموثّق تظهر الآن في صفحة متجرك</div><div style="display:inline-flex;align-items:center;gap:8px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);border-radius:50px;padding:8px 22px;font-size:.9rem;font-weight:800;color:var(--green)">✅ متجر موثّق</div></div>`;
+    document.getElementById('verifyStatusBadge').textContent='موثّق ✅';
+    document.getElementById('verifyStatusBadge').style.background='var(--green)';
+    headerEl.innerHTML='<span class="pill pill-paid">✅ موثّق</span>';
+  }
+  if(s.status==='rejected'){
+    bannerEl.className='verify-banner verify-banner-rejected';
+    bannerEl.innerHTML=`<div style="font-size:2rem">❌</div><div><div style="font-size:.95rem;font-weight:900;margin-bottom:3px">تم رفض طلب التوثيق</div><div style="font-weight:400;font-size:.82rem;opacity:.85">السبب: ${s.rejectReason||'البيانات غير مطابقة'}</div></div>`;
+    statusEl.style.display='block';
+    statusEl.innerHTML=`<div class="settings-section" style="text-align:center;padding:30px"><div style="font-size:3rem;margin-bottom:12px">😞</div><div style="font-size:1rem;font-weight:800;margin-bottom:8px;color:var(--red)">تم رفض الطلب</div><div style="font-size:.85rem;color:var(--t2);margin-bottom:18px">السبب: ${s.rejectReason||'البيانات المقدمة غير صحيحة أو غير واضحة'}</div><button class="btn btn-primary" onclick="cancelVerify()">🔄 إعادة الإرسال</button></div>`;
+    document.getElementById('verifyStatusBadge').textContent='مرفوض';
+    document.getElementById('verifyStatusBadge').style.background='var(--red)';
+    headerEl.innerHTML='<span class="pill pill-rejected">❌ مرفوض</span>';
+  }
+}
+
+function cancelVerify(){
+  verifyState={status:'none',data:null}; verifyDocData=null;
+  document.getElementById('verifyStatusSection').style.display='none';
+  document.getElementById('verifyFormSection').style.display='';
+  document.getElementById('verifyBanner').style.display='none';
+  document.getElementById('vfDocUploadArea').innerHTML='<div style="font-size:2rem;margin-bottom:6px">📄</div><div style="font-size:.82rem;color:var(--t2);font-weight:600">اضغط لرفع صورة الوثيقة</div><div style="font-size:.72rem;color:var(--t3);margin-top:4px">JPG, PNG, PDF — حجم أقصى 10MB</div>';
+  ['vf-fullname','vf-docnum','vf-phone'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('verifyStatusBadge').textContent='غير موثّق';
+  document.getElementById('verifyStatusBadge').style.background='var(--yellow)';
+  document.getElementById('verifyHeaderStatus').innerHTML='';
+}
+
+function docTypeLabel(t){
+  const m={national_id:'بطاقة هوية وطنية',passport:'جواز سفر',iqama:'إقامة',commercial:'سجل تجاري'};
+  return m[t]||t;
+}
+
+// ADMIN SIMULATION
+window.simulateVerifyApprove = function(){
+  if(verifyState.status!=='pending'){showNotif('⚠️ لا يوجد طلب توثيق معلق','warn');return;}
+  verifyState.status='approved'; renderVerifyState(); showNotif('✅ [محاكاة] تم قبول التوثيق!');
+};
+window.simulateVerifyReject = function(reason){
+  if(verifyState.status!=='pending'){showNotif('⚠️ لا يوجد طلب توثيق معلق','warn');return;}
+  verifyState.status='rejected'; verifyState.rejectReason=reason||'البيانات غير مطابقة'; renderVerifyState(); showNotif('❌ [محاكاة] تم رفض التوثيق');
+};
+
+// ─── ORDER INJECTOR ──────────────────────────────
+function injectOrder(order){
+  orders.push(order);
+  renderOrders(); updateOverview();
+  const pending=orders.filter(o=>o.status==='pending').length;
+  document.getElementById('pendingBadge').textContent=pending;
+  addActivity('📦 طلب جديد وصل! #'+String(order.id).slice(-5), 'var(--p)');
+  showNotif('🔔 طلب جديد وصل! #'+String(order.id).slice(-5));
+}
+
+// Demo order after 3s
+setTimeout(()=>{
+  if(!orders.length){
+    injectOrder({
+      id:1746000001,
+      items:[{id:1,name:'باقة VIP تجريبية',price:99}],
+      total:99, receipt:null,
+      discordId:'demo_user#1234',
+      status:'pending',
+      date: new Date().toLocaleString('ar-SA')
+    });
+  }
+},3000);
+
+// ─── UTILS ───────────────────────────────────────
+function copyText(t){ navigator.clipboard.writeText(t).catch(()=>{}); showNotif('📋 تم النسخ!'); }
+function goHome(){ logoutUser(); }
+let _nt;
+function showNotif(msg,type){
+  const ex=document.querySelector('.notif'); if(ex) ex.remove(); clearTimeout(_nt);
+  const el=document.createElement('div'); el.className='notif';
+  if(type==='error') el.style.borderColor='var(--red)';
+  if(type==='warn') el.style.borderColor='var(--yellow)';
+  el.textContent=msg; document.body.appendChild(el);
+  _nt=setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),300); },3500);
+}
+
+// ─── INIT ────────────────────────────────────────
+loadDiscordUser();
+updateOverview();
+renderActivity();
+</script>
+</body>
+</html>
